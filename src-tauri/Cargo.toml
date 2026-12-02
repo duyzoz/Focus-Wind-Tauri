@@ -1,0 +1,51 @@
+[package]
+name = "focus-wind"
+version = "1.5.0"
+description = "Focus Wind — Rust + Tauri 2 port of Twilight-Stargazing/Focus-Wind (v1.5.0). P0 scaffold."
+authors = ["Focus Wind Tauri port"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+sha2 = "0.11"
+reqwest = { version = "0.13", features = ["blocking", "rustls", "webpki-roots"] }
+# P4 audio engine: rodio 0.20 (default decoders: mp3 via symphonia, flac via
+# claxon, wav via hound, vorbis via lewton). One OutputStream + Sinks live
+# in AppState, so music/ambient keep playing with no window open (tray).
+rodio = "0.20"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[target.'cfg(windows)'.dependencies]
+# DWM titlebar colours for chrome() (P1 stretch). Windows-only, so the Linux
+# cargo check never builds it. Version matches tauri 2.13's own windows dep.
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_System_Com",
+  "Win32_UI_Shell",
+  # P4 WinRT media session (SMTC now-playing + media keys) + keybd_event
+  # fallback. Media_Control implies Media -> Foundation.
+  "Media_Control",
+  "Foundation_Collections",
+  "Win32_System_WinRT",
+  "Win32_UI_Input_KeyboardAndMouse",
+] }
+# P4: windows_future::Async::join() to block on WinRT IAsyncOperation<T>
+# (RequestAsync / TryGetMediaPropertiesAsync / TryTogglePlayPauseAsync...).
+windows-future = "0.3"
