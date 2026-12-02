@@ -1,0 +1,38 @@
+# Build the Focus Wind Tauri port on Windows and upload the artifacts.
+# This is the route by which the Windows-only parts (global hotkeys,
+# updater execution, IShellLink shortcut creation, NSIS uninstaller) get
+# verified — there is no Windows target in the Linux dev sandbox.
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install tauri-cli v2
+        run: cargo install tauri-cli --version "^2"
+
+      - name: Build (NSIS + portable exe)
+        working-directory: src-tauri
+        run: cargo tauri build
+
+      - name: Upload NSIS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: focus-wind-windows-installer
+          path: src-tauri/target/release/bundle/nsis/*.exe
+
+      - name: Upload portable exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: focus-wind-windows-portable
+          path: src-tauri/target/release/focus-wind.exe
